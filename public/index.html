@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PoliChat · Tutor virtual</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <div class="app">
+    <header class="cabecera">
+      <div class="logo" aria-hidden="true">P</div>
+      <div>
+        <h1>PoliChat</h1>
+        <p>Tutor virtual para tu trabajo de grado</p>
+      </div>
+      <span class="estado" id="estado" title="Estado del servidor">
+        <span class="punto"></span><span id="estado-texto">Conectando…</span>
+      </span>
+    </header>
+
+    <main class="chat" id="chat" aria-live="polite">
+      <section class="bienvenida" id="bienvenida">
+        <h2>¡Hola! ¿En qué te ayudo?</h2>
+        <p>Respondo dudas sobre tu trabajo de grado a partir de la documentación oficial. Prueba con una de estas preguntas:</p>
+        <div class="sugerencias">
+          <button type="button" class="sugerencia">¿Qué secciones debe tener el trabajo de grado?</button>
+          <button type="button" class="sugerencia">¿Cuál es la extensión máxima del resumen?</button>
+          <button type="button" class="sugerencia">¿Qué debe incluir la introducción?</button>
+          <button type="button" class="sugerencia">¿Cómo se redactan los objetivos?</button>
+        </div>
+      </section>
+    </main>
+
+    <form class="entrada" id="formulario">
+      <div class="caja">
+        <textarea id="pregunta" rows="1" maxlength="500"
+          placeholder="Escribe tu pregunta…" aria-label="Pregunta"></textarea>
+        <button type="submit" id="enviar" aria-label="Enviar pregunta">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+      <div class="pie">
+        <span>Enter para enviar · Shift + Enter para nueva línea</span>
+        <span id="contador">0 / 500</span>
+      </div>
+    </form>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

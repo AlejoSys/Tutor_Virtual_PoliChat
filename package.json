@@ -7,7 +7,8 @@
     "chroma": "py -3.12 -c \"from chromadb.cli.cli import app; app()\" run --path ./chroma_data",
     "gemini": "node src/Prueba-Gemini.js",
     "base": "node src/base-vectorial.js",
-    "preguntar": "node src/preguntar.js"
+    "preguntar": "node src/preguntar.js",
+    "servidor": "node src/servidor.js"
   },
   "keywords": [],
   "author": "",
