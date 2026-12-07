@@ -31,9 +31,30 @@ const modelo = new ChatGoogleGenerativeAI({
 // Cuántos fragmentos le pasamos a Gemini en cada pregunta
 const FRAGMENTOS_A_USAR = 4;
 
-export async function responder(pregunta) {
+// historial: mensajes anteriores de la conversación, por ejemplo:
+//   [{ rol: "usuario", texto: "¿Qué debe incluir la introducción?" }, { rol: "bot", texto: "..." }]
+export async function responder(pregunta, historial = []) {
+  // La conversación anterior en texto, para dársela a Gemini
+  const conversacion = historial
+    .map((m) => `${m.rol === "usuario" ? "Estudiante" : "PoliChat"}: ${m.texto}`)
+    .join("\n");
+
+  // Si hay conversación, convertir la pregunta en una completa antes de buscar.
+  // Ejemplo: "¿y cuántas páginas?" -> "¿Cuántas páginas debe tener la introducción?"
+  let preguntaBusqueda = pregunta;
+  if (historial.length > 0) {
+    const reescrita = await modelo.invoke(`Dada esta conversación y una nueva pregunta, reescribe la nueva pregunta para que se entienda sola, sin la conversación.
+Responde solo con la pregunta reescrita, sin explicaciones. Si ya se entiende sola, devuélvela igual.
+
+CONVERSACIÓN:
+${conversacion}
+
+NUEVA PREGUNTA: ${pregunta}`);
+    preguntaBusqueda = reescrita.text.trim() || pregunta;
+  }
+
   //  Buscar en Chroma los fragmentos más parecidos a la pregunta
-  const fragmentos = await baseVectorial.similaritySearch(pregunta, FRAGMENTOS_A_USAR);
+  const fragmentos = await baseVectorial.similaritySearch(preguntaBusqueda, FRAGMENTOS_A_USAR);
 
   //  Juntar los fragmentos en un solo texto, indicando de dónde viene cada uno
   const contexto = fragmentos
@@ -45,7 +66,7 @@ export async function responder(pregunta) {
 Responde en español, de forma clara y breve, usando ÚNICAMENTE la información de los documentos de abajo.
 Si la respuesta no está en los documentos, di que no tienes esa información. No inventes nada.
 Al final, indica de qué documento y página sacaste la información.
-
+${conversacion ? `\nCONVERSACIÓN ANTERIOR (para entender a qué se refiere la pregunta):\n${conversacion}\n` : ""}
 DOCUMENTOS:
 ${contexto}
 

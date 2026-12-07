@@ -1,0 +1,35 @@
+# Levanta los dos servicios de PoliChat:
+#   chroma -> base de datos vectorial
+#   app    -> carga los PDFs y arranca la API + interfaz web en http://localhost:3000
+
+services:
+  chroma:
+    image: chromadb/chroma:1.5.9
+    volumes:
+      - chroma-datos:/data
+    # Comprueba que Chroma ya acepta conexiones
+    healthcheck:
+      test: ["CMD", "/bin/bash", "-c", "cat < /dev/null > /dev/tcp/localhost/8000"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    env_file: .env
+    # Dentro de Docker, Chroma se encuentra por el nombre del servicio
+    environment:
+      CHROMA_HOST: chroma
+      CHROMA_PORT: 8000
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    # Espera a que Chroma esté listo antes de arrancar
+    depends_on:
+      chroma:
+        condition: service_healthy
+    # Primero carga los PDFs de docs/ y luego arranca el servidor
+    command: sh -c "node src/base-vectorial.js && node src/servidor.js"
+
+volumes:
+  chroma-datos:

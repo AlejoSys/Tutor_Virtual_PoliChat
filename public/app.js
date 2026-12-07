@@ -9,6 +9,10 @@ const estadoTexto = document.getElementById("estado-texto");
 
 let esperando = false;
 
+// Memoria de la conversación: se envía al servidor con cada pregunta.
+// Al recargar la página se empieza de cero.
+const historial = [];
+
 // Comprobar si el servidor responde
 async function comprobarEstado() {
   try {
@@ -82,7 +86,7 @@ async function enviar(pregunta) {
     const res = await fetch("/api/preguntar", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pregunta }),
+      body: JSON.stringify({ pregunta, historial }),
     });
     const datos = await res.json();
     indicador.remove();
@@ -91,6 +95,8 @@ async function enviar(pregunta) {
       agregarMensaje("error", escapar(datos.error || "Ocurrió un error."));
     } else {
       agregarMensaje("bot", formatear(datos.respuesta));
+      // Solo se recuerdan las preguntas que tuvieron respuesta
+      historial.push({ rol: "usuario", texto: pregunta }, { rol: "bot", texto: datos.respuesta });
     }
   } catch {
     indicador.remove();

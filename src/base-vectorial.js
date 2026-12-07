@@ -60,4 +60,6 @@ try {
 } catch (error) {
   console.log("Hubo un error:");
   console.log(error.message);
+  // Marca la ejecución como fallida (Docker lo usa para no arrancar el servidor)
+  process.exitCode = 1;
 }
