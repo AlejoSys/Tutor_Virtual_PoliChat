@@ -4,6 +4,11 @@ import { GoogleGenerativeAIEmbeddings } from "@langchain/google-genai";
 import { Chroma } from "@langchain/community/vectorstores/chroma";
 import { CargarYFragmentar } from "./cargar-pdf.js";
 
+// Valida la configuración antes de crear embeddings o hacer llamadas a Gemini.
+if (!process.env.GOOGLE_API_KEY || process.env.GOOGLE_API_KEY === "pon_aqui_tu_clave") {
+  throw new Error('Configura GOOGLE_API_KEY en el archivo .env con una clave real de Gemini.');
+}
+
 // Modelo que convierte texto en vectores (listas de números que representan el significado)
 const embeddings = new GoogleGenerativeAIEmbeddings({
   model: "gemini-embedding-001",
